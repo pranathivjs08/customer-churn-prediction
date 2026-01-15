@@ -50,3 +50,13 @@ The dataset used is the Telco Customer Churn dataset, which contains customer de
 3. Install dependencies:
    ```bash
    pip install -r requirements.txt
+
+## Model Evaluation
+
+The models were evaluated using Accuracy, Precision, Recall, F1-score, and ROC–AUC.
+ROC–AUC was emphasized due to class imbalance in churn prediction problems.
+
+## Deployment
+
+A Streamlit web application was created to demonstrate how the churn prediction model
+could be used by business stakeholders in practice.

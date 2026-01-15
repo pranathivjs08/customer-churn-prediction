@@ -3,6 +3,8 @@ import numpy as np
 
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sklearn.metrics import roc_auc_score, roc_curve
+
 
 # Load dataset
 df = pd.read_csv("data/churn.csv")
@@ -128,4 +130,61 @@ print(classification_report(y_test, rf_pred))
 
 print("\nRandom Forest Confusion Matrix:")
 print(confusion_matrix(y_test, rf_pred))
+
+
+# Feature importance
+feature_importance = pd.DataFrame({
+    'Feature': X.columns,
+    'Importance': rf_model.feature_importances_
+})
+
+# Sort by importance
+feature_importance = feature_importance.sort_values(
+    by='Importance', ascending=False
+)
+
+print("\nTop 10 Important Features:")
+print(feature_importance.head(10))
+
+
+from xgboost import XGBClassifier
+
+xgb_model = XGBClassifier(
+    n_estimators=300,
+    learning_rate=0.05,
+    max_depth=5,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    objective='binary:logistic',
+    eval_metric='logloss',
+    random_state=42
+)
+
+xgb_model.fit(X_train, y_train)
+
+xgb_pred = xgb_model.predict(X_test)
+
+print("\nXGBoost Accuracy:", accuracy_score(y_test, xgb_pred))
+print("\nXGBoost Classification Report:")
+print(classification_report(y_test, xgb_pred))
+print("\nXGBoost Confusion Matrix:")
+print(confusion_matrix(y_test, xgb_pred))
+
+# Predict probabilities
+xgb_probs = xgb_model.predict_proba(X_test)[:, 1]
+
+roc_auc = roc_auc_score(y_test, xgb_probs)
+print("\nXGBoost ROC-AUC Score:", roc_auc)
+
+fpr, tpr, thresholds = roc_curve(y_test, xgb_probs)
+
+plt.figure(figsize=(6, 5))
+plt.plot(fpr, tpr, label=f"XGBoost (AUC = {roc_auc:.2f})")
+plt.plot([0, 1], [0, 1], linestyle='--')
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("ROC Curve")
+plt.legend()
+plt.show()
+
 
